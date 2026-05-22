@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Marché de Dantokpa</title>
+  <link rel="stylesheet" href="dantokpa.css" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+</head>
+<body>
+
+  <!-- ===================== ÉCRAN D'ACCUEIL ===================== -->
+  <div id="screen-home" class="screen active home-bg" >
+    
+    <div class="home-content">
+      <div class="game-title">
+        <span class="title-line2">Dantokpa <br>Memories</span>
+      </div>
+      <div class="subtitle">Tri rapide au marché de Cotonou !</div>
+      <div class="merchant-avatar" id="home-avatar">
+        <!-- 🎨 ASSET: Remplacez par votre image de marchand -->
+        <img src="assets/bitmoji1.png" alt="Marchand"
+             onerror="this.style.display='none';this.parentElement.classList.add('avatar-fallback')" />
+      </div>
+      <button class="btn-primary btn-pulse" onclick="showLevelMap()">🛒 Jouer !</button>
+      <button class="btn-secondary" id="btn-multiplayer">👥 Multijoueur</button>
+      <button class="btn-secondary" onclick="showScreen('screen-rules')">📜 Règles</button>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN CARTE DE NIVEAUX ===================== -->
+  <div id="screen-levelmap" class="screen levelmap-bg">
+    <div class="levelmap-content">
+      <h2 class="levelmap-title">🗺️ Niveaux</h2>
+      <div class="levelmap-grid" id="levelmap-grid"></div>
+      <button class="btn-primary" onclick="showScreen('screen-home')">← Retour</button>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN "LE SAVIEZ-VOUS" ===================== -->
+  <div id="screen-funfact" class="screen">
+    <div class="funfact-bg"></div>
+    <div class="funfact-content">
+      <div class="funfact-sparkle s1">✦</div>
+      <div class="funfact-sparkle s2">✦</div>
+      <div class="funfact-sparkle s3">✦</div>
+      <div class="funfact-header">Le saviez-vous ?</div>
+      <div class="funfact-scroll-frame">
+        <p id="funfact-text"></p>
+      </div>
+      <button class="btn-funfact" onclick="nextLevel()">Continuez →</button>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN DE JEU ===================== -->
+  <div id="screen-game" class="screen"  >
+    <div class="game-bg"></div>
+
+    <!-- HUD -->
+    <div class="hud">
+      <div class="hud-left">
+        <div class="hud-stat">Score&nbsp;<span id="hud-score">0</span></div>
+        <div class="hud-stat">Combo&nbsp;<span id="hud-combo">0</span></div>
+      </div>
+      <div class="hud-center">
+        <div class="level-badge">Niveau <span id="hud-level">1</span></div>
+      </div>
+      <div class="hud-right">
+        <div class="timer-box" id="timer-box">⏱ <span id="hud-timer">30</span>s</div>
+        <div class="lives-box" id="lives-box">❤️❤️❤️</div>
+      </div>
+    </div>
+
+    <!-- Barre de patience -->
+    <div class="patience-bar-wrap">
+      <div class="patience-icon">
+        <!-- 🎨 ASSET: Icône du client dans la barre de patience -->
+        <img src="assets/bitmoji3-1.png" alt="client"
+             onerror="this.style.display='none'" />
+      </div>
+      <div class="patience-track">
+        <div class="patience-fill" id="patience-fill"></div>
+      </div>
+    </div>
+
+    <!-- Zone commande client -->
+    <!-- Phase mémo : cette zone est visible et grande -->
+    <!-- Phase jeu  : cette zone devient petite / réduite -->
+    <div class="order-zone" id="order-zone">
+      <div class="client-bubble" id="client-bubble">
+        <div class="client-face" id="client-face"></div>
+        <div class="order-items-wrap" id="order-items-wrap">
+          <!-- Items injectés par JS -->
+        </div>
+      </div>
+      <!-- Overlay "mémorisation en cours" avec compte à rebours visuel -->
+      <div class="memo-overlay" id="memo-overlay">
+        <div class="memo-label">Mémorisez !</div>
+        <div class="memo-countdown" id="memo-countdown"></div>
+      </div>
+    </div>
+
+    <!-- Message de transition entre les deux phases -->
+    <div class="phase-banner" id="phase-banner"></div>
+
+    <!-- Grille de produits — cachée pendant la mémo, visible après -->
+    <div class="products-area" id="products-area">
+      <div class="products-grid" id="products-grid"></div>
+    </div>
+
+    <!-- ====== BONUS ====== -->
+<div class="bonus-bar" id="bonus-bar">
+  <button class="bonus-btn" id="bonus-reveal" onclick="useBonus('reveal')" title="Révéler la commande">
+    <span class="bonus-icon">👁️</span>
+    <span class="bonus-count" id="bonus-reveal-count">1</span>
+  </button>
+  <button class="bonus-btn" id="bonus-time" onclick="useBonus('time')" title="Bonus temps">
+    <span class="bonus-icon">⚡</span>
+    <span class="bonus-count" id="bonus-time-count">1</span>
+  </button>
+</div>
+
+    <!-- Comptoir / Panier -->
+    <div class="counter-area">
+      <div class="counter-top">
+        <div class="basket" id="basket">
+          <div class="basket-label">Panier</div>
+          <div class="basket-items" id="basket-items"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN RÉSULTATS ===================== -->
+  <div id="screen-results" class="screen">
+    <div class="results-bg"></div>
+    <div class="results-content">
+      <div class="results-level">Niveau <span id="res-level">1</span></div>
+      <div class="results-stars">
+        <span class="star" id="star1">⭐</span>
+        <span class="star" id="star2">⭐</span>
+        <span class="star" id="star3">⭐</span>
+        <span class="star empty" id="star4">☆</span>
+        <span class="star empty" id="star5">☆</span>
+      </div>
+      <div class="results-card">
+        <div class="res-stat">Score : <strong id="res-score">0</strong></div>
+        <div class="res-stat">Combo : <strong id="res-combo">0</strong></div>
+      </div>
+      <button class="btn-results" onclick="showFunFact()">Le saviez-vous ? →</button>
+    </div>
+  </div>
+
+  <!-- ===================== ÉCRAN GAME OVER ===================== -->
+  <div id="screen-gameover" class="screen">
+    <div class="gameover-bg"></div>
+    <div class="gameover-box">
+      <div class="gameover-title" id="go-title">😢 Game Over</div>
+      <div class="gameover-sub" id="go-sub">Le marché vous attend encore !</div>
+      <div class="gameover-score">Score final : <strong id="go-score">0</strong></div>
+      <button class="btn-primary" onclick="startGame()">🔄 Rejouer</button>
+      <button class="btn-secondary" onclick="showScreen('screen-home')">🏠 Accueil</button>
+    </div>
+  </div>
+
+  <!-- Feedback flottant -->
+  <div id="feedback" class="feedback-popup hidden"></div>
+
+  <script src="dantokpa.js"></script>
+</body>
+</html>
